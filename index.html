@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Carske.Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a0a;
+  --bg2:#111111;
+  --bg3:#1a1a1a;
+  --bg4:#242424;
+  --glass:rgba(255,255,255,0.04);
+  --glass2:rgba(255,255,255,0.08);
+  --glass3:rgba(255,255,255,0.12);
+  --border:rgba(255,255,255,0.08);
+  --border2:rgba(255,255,255,0.15);
+  --border3:rgba(255,255,255,0.25);
+  --text:#f0f0f0;
+  --text2:#999;
+  --text3:#555;
+  --accent:#FFFFFF;
+  --accent2:#e8c98e;
+  --red:#ff4444;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.page{display:none;min-height:100vh}
+.page.active{display:block}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,10,0.85);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:6px;color:var(--text);cursor:pointer;font-style:normal}
+.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:2.5rem;align-items:center}
+.nav-link{color:var(--text2);text-decoration:none;font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;transition:color .3s;font-weight:500}
+.nav-link:hover,.nav-link.active{color:var(--text)}
+.nav-cart{background:var(--glass2);border:1px solid var(--border2);color:var(--text);padding:.45rem 1.1rem;border-radius:40px;font-size:.72rem;letter-spacing:1.5px;cursor:pointer;transition:all .3s;font-weight:600;font-family:'DM Sans',sans-serif}
+.nav-cart:hover{background:var(--accent);border-color:var(--accent);color:#000}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:8px}
+.hamburger span{width:22px;height:1.5px;background:var(--text);transition:all .3s}
+.mobile-menu{display:none;position:fixed;top:64px;left:0;right:0;background:rgba(10,10,10,0.97);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:1.5rem 2rem;z-index:99;flex-direction:column;gap:1.2rem}
+.mobile-menu.open{display:flex}
+.mobile-menu .nav-link{font-size:.85rem;padding:.6rem 0;border-bottom:1px solid var(--border);color:var(--text2)}
+
+/* HERO */
+.hero{height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:var(--bg)}
+.hero-mesh{position:absolute;inset:0;background:
+  radial-gradient(ellipse 80% 60% at 20% 50%, rgba(200,169,110,0.12) 0%, transparent 60%),
+  radial-gradient(ellipse 60% 80% at 80% 30%, rgba(200,169,110,0.07) 0%, transparent 50%),
+  radial-gradient(ellipse 40% 40% at 50% 80%, rgba(255,255,255,0.03) 0%, transparent 50%);
+  pointer-events:none}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:80px 80px;pointer-events:none}
+.hero-banner{position:absolute;inset:0;background-image:url('images/banner.png');background-size:cover;background-position:center;opacity:.8;pointer-events:none}
+.hero-banner-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(10,10,10,0.3) 0%,rgba(10,10,10,0.1) 40%,rgba(10,10,10,0.7) 100%);pointer-events:none}
+.hero-content{text-align:center;z-index:1;padding:2rem;max-width:900px}
+.hero-eyebrow{font-size:.65rem;letter-spacing:6px;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem;opacity:0;animation:fadeUp .7s .2s forwards;font-weight:500}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2rem,9vw,13rem);letter-spacing:8px;line-height:.9;margin-bottom:1rem;opacity:0;animation:fadeUp .7s .4s forwards;color:var(--text);font-style:normal}
+.hero-title .accent-line{color:var(--accent);display:block}
+.hero-sub{font-size:.75rem;color:var(--text2);letter-spacing:4px;text-transform:uppercase;margin-bottom:3rem;opacity:0;animation:fadeUp .7s .6s forwards;font-weight:400}
+.hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;opacity:0;animation:fadeUp .7s .8s forwards}
+.btn-primary{background:var(--accent);color:#000;border:none;padding:.85rem 2.5rem;font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;cursor:pointer;border-radius:2px;transition:all .3s;font-family:'DM Sans',sans-serif}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 12px 32px rgba(200,169,110,0.25)}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border3);padding:.85rem 2.5rem;font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all .3s;font-family:'DM Sans',sans-serif;font-weight:500}
+.btn-ghost:hover{background:var(--glass2);border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.hero-scroll{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.6rem;opacity:.25;animation:scrollBounce 2s infinite}
+.hero-scroll span{font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--text2)}
+.scroll-line{width:1px;height:36px;background:linear-gradient(to bottom,var(--accent),transparent)}
+@keyframes scrollBounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* MARQUEE */
+.marquee-wrap{background:var(--accent);padding:.55rem 0;overflow:hidden}
+.marquee{display:flex;gap:2.5rem;animation:marquee 18s linear infinite;white-space:nowrap}
+.marquee span{font-size:.62rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#000}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* SECTIONS */
+.section{padding:7rem 2rem;max-width:1400px;margin:0 auto}
+.section-header{text-align:center;margin-bottom:4.5rem}
+.section-eyebrow{font-size:.62rem;letter-spacing:5px;text-transform:uppercase;color:var(--accent);margin-bottom:.75rem;font-weight:500}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(2.5rem,5vw,5rem);letter-spacing:4px;color:var(--text)}
+.section-sub{color:var(--text2);margin-top:.75rem;font-size:.85rem;letter-spacing:.5px}
+
+/* PRODUCT CARDS */
+.product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1.5rem}
+.product-card{background:var(--glass);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:all .45s cubic-bezier(.23,1,.32,1);cursor:pointer;position:relative;opacity:0;transform:translateY(30px)}
+.product-card.visible{opacity:1;transform:translateY(0)}
+.product-card:hover{transform:translateY(-10px) scale(1.015);border-color:rgba(200,169,110,0.35);box-shadow:0 24px 60px rgba(0,0,0,0.5),0 0 0 1px rgba(200,169,110,0.15)}
+.product-card.hidden{display:none}
+.product-img{width:100%;aspect-ratio:3/4;background:var(--bg3);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.product-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.23,1,.32,1)}
+.product-card:hover .product-img img{transform:scale(1.07)}
+.product-img-placeholder{font-size:5rem;opacity:.07}
+.product-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,0.6) 0%,transparent 50%);opacity:0;transition:opacity .4s;pointer-events:none}
+.product-card:hover .product-img::after{opacity:1}
+.product-badge{position:absolute;top:.85rem;left:.85rem;padding:.2rem .7rem;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;border-radius:2px;z-index:2}
+.badge-new{background:var(--accent);color:#000}
+.badge-out{background:rgba(255,68,68,0.12);border:1px solid rgba(255,68,68,0.3);color:var(--red)}
+.product-info{padding:1.4rem;background:linear-gradient(to bottom,var(--glass),rgba(10,10,10,0.4));backdrop-filter:blur(8px)}
+.product-name{font-size:.92rem;font-weight:600;letter-spacing:.5px;margin-bottom:.45rem;color:var(--text)}
+.product-price{font-size:1rem;color:var(--accent);font-weight:700;margin-bottom:.8rem;letter-spacing:.5px}
+.sizes-row{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:1rem}
+.size-chip{padding:.18rem .48rem;border:1px solid var(--border);font-size:.6rem;letter-spacing:1px;border-radius:2px;color:var(--text3);font-weight:500}
+.size-chip.in{border-color:rgba(200,169,110,0.4);color:var(--accent)}
+.size-chip.out{border-color:var(--border);color:var(--text3);text-decoration:line-through}
+.product-actions{display:flex;gap:.5rem}
+.btn-card{flex:1;padding:.6rem;font-size:.62rem;letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--border2);background:var(--glass);color:var(--text2);cursor:pointer;border-radius:2px;transition:all .3s;font-family:'DM Sans',sans-serif;font-weight:600}
+.btn-card:hover{border-color:var(--border3);color:var(--text);background:var(--glass2)}
+.btn-card.buy{background:var(--accent);border:1px solid var(--accent);color:#000;font-weight:700}
+.btn-card.buy:hover{background:var(--accent2);border-color:var(--accent2)}
+.empty-state{text-align:center;padding:4rem;grid-column:1/-1;color:var(--text3)}
+
+/* FILTERS */
+.filters{display:flex;gap:.75rem;justify-content:center;margin-bottom:3rem;flex-wrap:wrap}
+.filter-btn{background:var(--glass);border:1px solid var(--border);color:var(--text2);padding:.5rem 1.6rem;font-size:.65rem;letter-spacing:2.5px;text-transform:uppercase;cursor:pointer;border-radius:40px;transition:all .3s;font-family:'DM Sans',sans-serif;font-weight:600}
+.filter-btn:hover{border-color:var(--border3);color:var(--text)}
+.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#000}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--bg3);border:1px solid var(--accent);color:var(--text);padding:.85rem 1.5rem;border-radius:8px;font-size:.8rem;font-weight:600;letter-spacing:.5px;z-index:999;transform:translateX(140%);transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
+.toast.show{transform:translateX(0)}
+
+/* MODALS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;width:90%;max-width:500px;max-height:85vh;overflow-y:auto;padding:2rem;position:relative}
+.modal-close{position:absolute;top:1rem;right:1rem;background:var(--glass2);border:1px solid var(--border);color:var(--text2);font-size:1.2rem;cursor:pointer;transition:all .3s;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;line-height:1}
+.modal-close:hover{background:var(--glass3);color:var(--text)}
+.modal h2{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:3px;margin-bottom:1.5rem;color:var(--text)}
+.cart-item{display:flex;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border);align-items:center}
+.cart-item-img{width:60px;height:78px;background:var(--bg3);border-radius:4px;object-fit:cover;flex-shrink:0}
+.cart-item-info{flex:1}
+.cart-item-name{font-size:.88rem;font-weight:600;color:var(--text)}
+.cart-item-size{font-size:.72rem;color:var(--text3);margin:.2rem 0}
+.cart-item-price{font-size:.85rem;color:var(--accent);font-weight:700}
+.cart-item-remove{background:none;border:none;color:var(--text3);cursor:pointer;font-size:1.1rem;transition:color .3s;padding:.25rem}
+.cart-item-remove:hover{color:var(--red)}
+.cart-total{text-align:right;margin-top:1.5rem;font-size:1rem;font-weight:700;color:var(--text)}
+.cart-total span{color:var(--accent)}
+.cart-empty{text-align:center;padding:2.5rem;color:var(--text3)}
+
+/* DETAIL MODAL */
+.detail-modal{width:90%;max-width:820px;padding:0;overflow:hidden;background:var(--bg2)}
+.detail-inner{display:grid;grid-template-columns:1fr 1fr}
+.detail-img{background:var(--bg3);overflow:hidden}
+.detail-img img{width:100%;height:100%;object-fit:cover;display:block}
+.detail-body{padding:2.5rem;display:flex;flex-direction:column;gap:.5rem}
+.detail-body h2{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;letter-spacing:3px;color:var(--text);line-height:1}
+.detail-price{font-size:1.8rem;color:var(--accent);font-weight:700;letter-spacing:.5px}
+.detail-section-label{font-size:.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem;margin-top:.5rem}
+.detail-sizes{display:flex;gap:.5rem;flex-wrap:wrap}
+.detail-size{padding:.5rem 1.1rem;border:1px solid var(--border2);font-size:.75rem;letter-spacing:1px;cursor:pointer;border-radius:2px;background:transparent;color:var(--text2);transition:all .3s;font-family:'DM Sans',sans-serif;font-weight:500}
+.detail-size:hover:not(.disabled){border-color:var(--accent);color:var(--accent)}
+.detail-size.selected{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700}
+.detail-size.disabled{opacity:.25;cursor:not-allowed;text-decoration:line-through}
+.detail-note{font-size:.65rem;color:var(--text3);text-align:center;letter-spacing:.5px;margin-top:.5rem}
+
+/* ADMIN */
+.admin-login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg);background-image:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(200,169,110,0.06) 0%,transparent 70%)}
+.login-card{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;padding:3rem;width:90%;max-width:380px;text-align:center;box-shadow:0 40px 80px rgba(0,0,0,0.4)}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:6px;color:var(--text);margin-bottom:.3rem}
+.login-sub{font-size:.6rem;letter-spacing:4px;text-transform:uppercase;color:var(--text3);margin-bottom:2.5rem}
+.pin-display{display:flex;gap:.85rem;justify-content:center;margin-bottom:2rem}
+.pin-dot{width:12px;height:12px;border-radius:50%;border:1px solid var(--border2);transition:all .3s}
+.pin-dot.filled{background:var(--accent);border-color:var(--accent);box-shadow:0 0 10px rgba(200,169,110,0.4)}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem;margin-bottom:.75rem}
+.pin-btn{background:var(--glass);border:1px solid var(--border);color:var(--text);font-size:1.2rem;font-weight:600;padding:1rem;cursor:pointer;border-radius:8px;transition:all .2s;font-family:'DM Sans',sans-serif}
+.pin-btn:hover{background:var(--glass2);border-color:var(--border2)}
+.pin-btn:active{transform:scale(.94);background:var(--glass3)}
+.pin-clear{background:transparent;border:1px solid var(--border);color:var(--text3);font-size:.62rem;letter-spacing:2px;text-transform:uppercase;padding:.7rem;cursor:pointer;border-radius:8px;width:100%;margin-top:.4rem;transition:all .3s;font-family:'DM Sans',sans-serif}
+.pin-clear:hover{border-color:var(--red);color:var(--red)}
+.pin-error{color:var(--red);font-size:.75rem;letter-spacing:1px;min-height:1.2rem;margin-top:.75rem;animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+.admin-wrap{padding-top:64px;min-height:100vh;background:var(--bg)}
+.admin-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:1.5rem 2rem;display:flex;align-items:center;justify-content:space-between}
+.admin-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:4px;color:var(--text)}
+.admin-logout{background:none;border:1px solid var(--border);color:var(--text3);font-size:.62rem;letter-spacing:2px;text-transform:uppercase;padding:.4rem 1rem;cursor:pointer;border-radius:4px;transition:all .3s;font-family:'DM Sans',sans-serif}
+.admin-logout:hover{border-color:var(--red);color:var(--red)}
+.admin-body{padding:2rem;max-width:1200px;margin:0 auto}
+.admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2.5rem}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.5rem}
+.stat-label{font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem}
+.stat-value{font-family:'Bebas Neue',sans-serif;font-size:2.5rem;letter-spacing:2px;color:var(--accent)}
+.admin-actions{margin-bottom:2rem}
+.btn-add{background:var(--accent);color:#000;border:none;padding:.8rem 2rem;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;font-weight:700;cursor:pointer;border-radius:4px;transition:all .3s;font-family:'DM Sans',sans-serif}
+.btn-add:hover{background:var(--accent2);transform:translateY(-1px)}
+.admin-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.admin-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden;transition:border-color .3s}
+.admin-card:hover{border-color:var(--border2)}
+.admin-card-img{width:100%;height:160px;object-fit:cover;background:var(--bg3);display:block}
+.admin-card-body{padding:1rem}
+.admin-card-name{font-size:.88rem;font-weight:600;margin-bottom:.5rem;color:var(--text)}
+.admin-card-sizes{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.75rem}
+.admin-size-tag{font-size:.6rem;letter-spacing:1px;padding:.15rem .4rem;border:1px solid var(--border);border-radius:2px;color:var(--text3)}
+.admin-size-tag.has{border-color:rgba(200,169,110,0.4);color:var(--accent)}
+.admin-card-actions{display:flex;gap:.5rem}
+.btn-edit{flex:1;padding:.5rem;font-size:.6rem;letter-spacing:1px;text-transform:uppercase;background:var(--glass);border:1px solid var(--border);color:var(--text2);cursor:pointer;border-radius:2px;transition:all .3s;font-family:'DM Sans',sans-serif}
+.btn-edit:hover{border-color:var(--border3);color:var(--text)}
+.btn-del{padding:.5rem .75rem;background:transparent;border:1px solid var(--border);color:var(--text3);cursor:pointer;border-radius:2px;font-size:.6rem;transition:all .3s;font-family:'DM Sans',sans-serif}
+.btn-del:hover{border-color:var(--red);color:var(--red)}
+
+/* FORM */
+.form-modal{width:90%;max-width:540px;max-height:90vh;overflow-y:auto}
+.form-group{margin-bottom:1.25rem}
+.form-label{display:block;font-size:.62rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem;font-weight:500}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);padding:.75rem 1rem;font-size:.88rem;border-radius:4px;outline:none;transition:border-color .3s;font-family:'DM Sans',sans-serif}
+.form-input:focus{border-color:var(--accent)}
+.sizes-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+.size-input-row{display:flex;align-items:center;gap:.75rem}
+.size-label{font-size:.75rem;font-weight:700;letter-spacing:2px;width:28px;color:var(--accent)}
+.form-input.qty{text-align:center}
+.img-upload-area{border:1px dashed var(--border2);border-radius:8px;padding:2rem;text-align:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+.img-upload-area:hover{border-color:var(--accent);background:rgba(200,169,110,0.04)}
+.img-upload-area input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2}
+.img-preview{width:100%;height:200px;object-fit:cover;border-radius:4px;display:none;margin-top:.75rem}
+.form-actions{display:flex;gap:.75rem;margin-top:1.5rem}
+.price-row{display:flex;gap:.75rem}
+.price-row>div{flex:1}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:4rem 2rem 3rem;text-align:center;background:var(--bg2)}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:6px;color:var(--text);margin-bottom:.75rem}
+.footer-logo span{color:var(--accent)}
+.footer-sub{font-size:.65rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--text3)}
+
+/* SHOP PAGE BG */
+#page-shop{background:var(--bg)}
+.shop-bg{background:var(--bg);min-height:100vh;padding-top:64px}
+
+/* SCROLL ANIMATIONS */
+@keyframes cardIn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+
+/* MOBILE */
+@media(max-width:768px){
+  nav{padding:0 1.25rem}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .detail-inner{grid-template-columns:1fr}
+  .detail-img{aspect-ratio:4/3}
+  .section{padding:4rem 1.25rem}
+  .hero-title{letter-spacing:3px}
+}
+@media(max-width:480px){
+  .product-grid{grid-template-columns:repeat(2,1fr);gap:.75rem}
+  .product-info{padding:.85rem}
+  .product-name{font-size:.8rem}
+  .product-price{font-size:.9rem}
+  .hero-title{font-size:4.5rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">CARSKE<span>.SHOP</span></div>
+  <div class="nav-links">
+    <span class="nav-link active" id="nl-home" onclick="showPage('home')">Home</span>
+    <span class="nav-link" id="nl-shop" onclick="showPage('shop')">Shop</span>
+    <span class="nav-link" id="nl-admin" onclick="showPage('admin-login')">Admin</span>
+    <button class="nav-cart" onclick="openCart()">Cart <span id="cart-count">0</span></button>
+  </div>
+  <div style="display:flex;align-items:center;gap:1rem">
+    <button class="nav-cart" onclick="openCart()" style="display:none" id="mob-cart">Cart <span id="cart-count-mob">0</span></button>
+    <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobile-menu">
+  <span class="nav-link" onclick="showPage('home');closeMenu()">Home</span>
+  <span class="nav-link" onclick="showPage('shop');closeMenu()">Shop</span>
+  <span class="nav-link" onclick="showPage('admin-login');closeMenu()">Admin</span>
+  <button class="nav-cart" style="width:fit-content" onclick="openCart();closeMenu()">Cart <span id="cart-count-mob2">0</span></button>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-mesh"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-banner"></div>
+    <div class="hero-banner-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Luxury Automotive Fashion</p>
+      <h1 class="hero-title">CARSKE</span></h1>
+      <p class="hero-sub">Premium T-Shirts &nbsp;·&nbsp; Engineered Style</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('shop')">Shop Now</button>
+        <button class="btn-ghost" onclick="showPage('shop')">View Collection</button>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <div class="marquee-wrap">
+    <div class="marquee">
+      <span>Premium Quality</span><span>◆</span>
+      <span>Automotive Spirit</span><span>◆</span>
+      <span>Limited Drops</span><span>◆</span>
+      <span>Luxury Streetwear</span><span>◆</span>
+      <span>Race Inspired</span><span>◆</span>
+      <span>Premium Quality</span><span>◆</span>
+      <span>Automotive Spirit</span><span>◆</span>
+      <span>Limited Drops</span><span>◆</span>
+      <span>Luxury Streetwear</span><span>◆</span>
+      <span>Race Inspired</span><span>◆</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <p class="section-eyebrow">New Arrivals</p>
+      <h2 class="section-title">Featured Drops</h2>
+      <p class="section-sub">Crafted for those who drive the culture.</p>
+    </div>
+    <div class="product-grid" id="home-grid"></div>
+    <div style="text-align:center;margin-top:3.5rem">
+      <button class="btn-ghost" onclick="showPage('shop')">View All Products</button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-logo">CARSKE<span>.</span>SHOP</div>
+    <p class="footer-sub">© 2025 Carske. All rights reserved.</p>
+  </footer>
+</div>
+
+<!-- SHOP PAGE -->
+<div class="page" id="page-shop">
+  <div class="shop-bg">
+    <div class="section">
+      <div class="section-header">
+        <p class="section-eyebrow">Collection</p>
+        <h2 class="section-title">All T-Shirts</h2>
+        <p class="section-sub">Filter by size. Built for the road.</p>
+      </div>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all" onclick="filterProducts(this,'all')">All</button>
+        <button class="filter-btn" data-filter="S" onclick="filterProducts(this,'S')">S</button>
+        <button class="filter-btn" data-filter="M" onclick="filterProducts(this,'M')">M</button>
+        <button class="filter-btn" data-filter="L" onclick="filterProducts(this,'L')">L</button>
+        <button class="filter-btn" data-filter="XL" onclick="filterProducts(this,'XL')">XL</button>
+      </div>
+      <div class="product-grid" id="shop-grid"></div>
+    </div>
+    <footer>
+      <div class="footer-logo">CARSKE<span>.</span>SHOP</div>
+      <p class="footer-sub">© 2025 Carske. All rights reserved.</p>
+    </footer>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN -->
+<div class="page" id="page-admin-login">
+  <div class="admin-login">
+    <div class="login-card">
+      <div class="login-logo">CARSKE</div>
+      <div class="login-sub">Admin Access</div>
+      <div class="pin-display">
+        <div class="pin-dot" id="d0"></div><div class="pin-dot" id="d1"></div>
+        <div class="pin-dot" id="d2"></div><div class="pin-dot" id="d3"></div>
+        <div class="pin-dot" id="d4"></div><div class="pin-dot" id="d5"></div>
+      </div>
+      <div class="pin-pad">
+        <button class="pin-btn" onclick="pinPress('1')">1</button>
+        <button class="pin-btn" onclick="pinPress('2')">2</button>
+        <button class="pin-btn" onclick="pinPress('3')">3</button>
+        <button class="pin-btn" onclick="pinPress('4')">4</button>
+        <button class="pin-btn" onclick="pinPress('5')">5</button>
+        <button class="pin-btn" onclick="pinPress('6')">6</button>
+        <button class="pin-btn" onclick="pinPress('7')">7</button>
+        <button class="pin-btn" onclick="pinPress('8')">8</button>
+        <button class="pin-btn" onclick="pinPress('9')">9</button>
+        <button class="pin-btn" style="visibility:hidden"></button>
+        <button class="pin-btn" onclick="pinPress('0')">0</button>
+        <button class="pin-btn" onclick="pinBackspace()">⌫</button>
+      </div>
+      <button class="pin-clear" onclick="pinClear()">Clear</button>
+      <div class="pin-error" id="pin-error"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="page" id="page-admin">
+  <div class="admin-wrap">
+    <div class="admin-header">
+      <span class="admin-title">Dashboard</span>
+      <button class="admin-logout" onclick="adminLogout()">Logout</button>
+    </div>
+    <div class="admin-body">
+      <div class="admin-stats">
+        <div class="stat-card"><div class="stat-label">Total Products</div><div class="stat-value" id="stat-total">0</div></div>
+        <div class="stat-card"><div class="stat-label">In Stock</div><div class="stat-value" id="stat-instock">0</div></div>
+        <div class="stat-card"><div class="stat-label">Out of Stock</div><div class="stat-value" id="stat-outstock">0</div></div>
+        <div class="stat-card"><div class="stat-label">Total Units</div><div class="stat-value" id="stat-units">0</div></div>
+      </div>
+      <div class="admin-actions">
+        <button class="btn-add" onclick="openAddModal()">+ Add T-Shirt</button>
+      </div>
+      <div class="admin-products" id="admin-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CART MODAL -->
+<div class="modal-overlay" id="cart-modal">
+  <div class="modal" style="width:90%;max-width:460px">
+    <button class="modal-close" onclick="closeCart()">×</button>
+    <h2>Cart</h2>
+    <div id="cart-items"></div>
+    <div id="cart-footer"></div>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal detail-modal" id="detail-inner">
+    <button class="modal-close" onclick="closeDetail()" style="position:absolute;top:1rem;right:1rem;z-index:10">×</button>
+    <div class="detail-inner">
+      <div class="detail-img"><img id="detail-img" src="" alt=""/></div>
+      <div class="detail-body">
+        <p class="section-eyebrow" style="margin-bottom:.3rem">carske.shop</p>
+        <h2 id="detail-name"></h2>
+        <div class="detail-price" id="detail-price"></div>
+        <p class="detail-section-label">Select Size</p>
+        <div class="detail-sizes" id="detail-sizes"></div>
+        <button class="btn-primary" style="width:100%;margin-top:1.5rem" onclick="addToCartFromDetail()">Add to Cart</button>
+        <p class="detail-note">Free shipping on orders over KSH 10,000</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="form-modal">
+  <div class="modal form-modal">
+    <button class="modal-close" onclick="closeFormModal()">×</button>
+    <h2 id="form-title">Add T-Shirt</h2>
+    <div class="form-group">
+      <label class="form-label">Product Image</label>
+      <div class="img-upload-area" id="upload-area">
+        <input type="file" accept="image/*" id="img-input" onchange="handleImgUpload(this)"/>
+        <div id="upload-text">
+          <div style="font-size:1.8rem;margin-bottom:.5rem;opacity:.2">⬆</div>
+          <p style="font-size:.78rem;color:var(--text3);letter-spacing:1px">Click or drag image here</p>
+        </div>
+        <img id="img-preview" class="img-preview" alt="preview"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Product Name</label>
+      <input type="text" class="form-input" id="f-name" placeholder="e.g. Turbo Edition Tee"/>
+    </div>
+    <div class="price-row form-group">
+      <div>
+        <label class="form-label">Price (KSH)</label>
+        <input type="number" class="form-input" id="f-price" placeholder="3500" min="0"/>
+      </div>
+      <div>
+        <label class="form-label">Badge (optional)</label>
+        <input type="text" class="form-input" id="f-badge" placeholder="NEW / SALE"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Stock by Size</label>
+      <div class="sizes-grid">
+        <div class="size-input-row"><span class="size-label">S</span><input type="number" class="form-input qty" id="f-s" placeholder="0" min="0"/></div>
+        <div class="size-input-row"><span class="size-label">M</span><input type="number" class="form-input qty" id="f-m" placeholder="0" min="0"/></div>
+        <div class="size-input-row"><span class="size-label">L</span><input type="number" class="form-input qty" id="f-l" placeholder="0" min="0"/></div>
+        <div class="size-input-row"><span class="size-label">XL</span><input type="number" class="form-input qty" id="f-xl" placeholder="0" min="0"/></div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-primary" style="flex:1" onclick="saveProduct()">Save Product</button>
+      <button class="btn-ghost" onclick="closeFormModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ADMIN_PIN='555000';
+let products=[];
+let cart=[];
+let editingId=null;
+let currentImgData=null;
+let selectedDetailSize=null;
+let currentDetailProduct=null;
+
+const PH="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500'%3E%3Crect fill='%231a1a1a' width='400' height='500'/%3E%3Ctext x='200' y='240' text-anchor='middle' font-family='Arial' font-size='80' fill='%23333'%3E%F0%9F%91%95%3C/text%3E%3Ctext x='200' y='295' text-anchor='middle' font-family='Arial' font-size='13' fill='%23555' letter-spacing='6'%3ECARSKE%3C/text%3E%3C/svg%3E";
+
+const DEFAULT_PRODUCTS=[
+  {id:'p1',name:'Turbo Edition Tee',price:4900,badge:'NEW',img:PH,sizes:{S:5,M:8,L:3,XL:0}},
+  {id:'p2',name:'Carbon Series Tee',price:5500,badge:'',img:PH,sizes:{S:0,M:4,L:6,XL:2}},
+  {id:'p3',name:'Midnight Drive Tee',price:4500,badge:'',img:PH,sizes:{S:2,M:0,L:4,XL:5}},
+  {id:'p4',name:'Apex Predator Tee',price:5900,badge:'NEW',img:PH,sizes:{S:3,M:3,L:0,XL:1}},
+];
+
+function loadData(){
+  const p=localStorage.getItem('carske_products');
+  products=p?JSON.parse(p):JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+  const c=localStorage.getItem('carske_cart');
+  cart=c?JSON.parse(c):[];
+}
+function saveProducts(){localStorage.setItem('carske_products',JSON.stringify(products))}
+function saveCart(){localStorage.setItem('carske_cart',JSON.stringify(cart))}
+function isInStock(p){return Object.values(p.sizes).some(v=>v>0)}
+function totalUnits(p){return Object.values(p.sizes).reduce((a,b)=>a+b,0)}
+function fmtPrice(n){return 'KSH '+Number(n).toLocaleString()}
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  ['nl-home','nl-shop','nl-admin'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('active')});
+  if(p==='home'){
+    document.getElementById('page-home').classList.add('active');
+    document.getElementById('nl-home')?.classList.add('active');
+    renderHomeGrid();
+  }else if(p==='shop'){
+    document.getElementById('page-shop').classList.add('active');
+    document.getElementById('nl-shop')?.classList.add('active');
+    renderShopGrid('all');
+  }else if(p==='admin-login'){
+    document.getElementById('page-admin-login').classList.add('active');
+    document.getElementById('nl-admin')?.classList.add('active');
+    pinClear();
+  }else if(p==='admin'){
+    document.getElementById('page-admin').classList.add('active');
+    renderAdminGrid();updateStats();
+  }
+  window.scrollTo(0,0);
+  updateCartCount();
+}
+
+function animateCards(gridId){
+  const cards=document.querySelectorAll('#'+gridId+' .product-card');
+  cards.forEach((c,i)=>{
+    c.style.transitionDelay=(i*0.08)+'s';
+    setTimeout(()=>c.classList.add('visible'),50);
+  });
+}
+
+function productCard(p){
+  const stock=isInStock(p);
+  const sizesHtml=Object.entries(p.sizes).map(([s,q])=>`<span class="size-chip ${q>0?'in':'out'}">${s}</span>`).join('');
+  const badge=p.badge?`<div class="product-badge badge-new">${p.badge}</div>`:(!stock?`<div class="product-badge badge-out">Out of Stock</div>`:'');
+  return `<div class="product-card" onclick="openDetail('${p.id}')">
+    <div class="product-img">
+      <img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'"/>
+      <div class="product-img-placeholder" style="display:flex;align-items:center;justify-content:center;width:100%;height:100%;position:absolute;top:0">👕</div>
+      ${badge}
+    </div>
+    <div class="product-info">
+      <div class="product-name">${p.name}</div>
+      <div class="product-price">${fmtPrice(p.price)}</div>
+      <div class="sizes-row">${sizesHtml}</div>
+      <div class="product-actions">
+        <button class="btn-card" onclick="event.stopPropagation();openDetail('${p.id}')">View</button>
+        <button class="btn-card buy" onclick="event.stopPropagation();quickBuy('${p.id}')" ${!stock?'disabled style="opacity:.4;cursor:not-allowed"':''}>Buy Now</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderHomeGrid(){
+  const g=document.getElementById('home-grid');if(!g)return;
+  const featured=products.slice(0,4);
+  g.innerHTML=featured.length?featured.map(p=>productCard(p)).join(''):`<div class="empty-state"><p style="color:var(--text3)">No products yet</p></div>`;
+  setTimeout(()=>animateCards('home-grid'),100);
+}
+
+function renderShopGrid(filter){
+  const g=document.getElementById('shop-grid');if(!g)return;
+  let filtered=filter==='all'?products:products.filter(p=>p.sizes[filter]>0);
+  g.innerHTML=filtered.length?filtered.map(p=>productCard(p)).join(''):`<div class="empty-state"><p style="color:var(--text3)">No products in size ${filter}</p></div>`;
+  setTimeout(()=>animateCards('shop-grid'),100);
+}
+
+function filterProducts(btn,f){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');renderShopGrid(f);
+}
+
+function openDetail(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  currentDetailProduct=p;selectedDetailSize=null;
+  document.getElementById('detail-img').src=p.img;
+  document.getElementById('detail-name').textContent=p.name;
+  document.getElementById('detail-price').textContent=fmtPrice(p.price);
+  document.getElementById('detail-sizes').innerHTML=Object.entries(p.sizes).map(([s,q])=>
+    `<button class="detail-size ${q===0?'disabled':''}" onclick="selectSize(this,'${s}')" ${q===0?'disabled':''}>${s}</button>`).join('');
+  document.getElementById('detail-modal').classList.add('open');
+}
+function closeDetail(){document.getElementById('detail-modal').classList.remove('open');currentDetailProduct=null;selectedDetailSize=null}
+function selectSize(btn,s){document.querySelectorAll('.detail-size').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');selectedDetailSize=s}
+function addToCartFromDetail(){
+  if(!currentDetailProduct)return;
+  if(!selectedDetailSize){showToast('Please select a size');return}
+  addToCart(currentDetailProduct.id,selectedDetailSize);closeDetail();
+}
+
+function quickBuy(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  const avail=Object.entries(p.sizes).find(([s,q])=>q>0);
+  if(!avail){showToast('Out of Stock');return}
+  addToCart(id,avail[0]);
+}
+
+function addToCart(id,size){
+  const p=products.find(x=>x.id===id);
+  if(!p||p.sizes[size]===0){showToast('Out of Stock');return}
+  const ex=cart.find(c=>c.id===id&&c.size===size);
+  if(ex)ex.qty++;else cart.push({id,size,qty:1,name:p.name,price:p.price,img:p.img});
+  saveCart();updateCartCount();showToast(`${p.name} (${size}) added ✓`);
+}
+
+function openCart(){
+  const el=document.getElementById('cart-items');
+  const ft=document.getElementById('cart-footer');
+  if(!cart.length){
+    el.innerHTML=`<div class="cart-empty"><div style="font-size:2.5rem;opacity:.15;margin-bottom:1rem">🛒</div><p style="font-size:.85rem;color:var(--text3)">Your cart is empty</p></div>`;
+    ft.innerHTML='';
+  }else{
+    el.innerHTML=cart.map(c=>`<div class="cart-item">
+      <img class="cart-item-img" src="${c.img}" alt="" onerror="this.style.background='var(--bg3)'"/>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${c.name}</div>
+        <div class="cart-item-size">Size: ${c.size} × ${c.qty}</div>
+        <div class="cart-item-price">${fmtPrice(c.price*c.qty)}</div>
+      </div>
+      <button class="cart-item-remove" onclick="removeCartItem('${c.id}','${c.size}')">×</button>
+    </div>`).join('');
+    const total=cart.reduce((a,c)=>a+c.price*c.qty,0);
+    ft.innerHTML=`<div class="cart-total">Total: <span>${fmtPrice(total)}</span></div><button class="btn-primary" style="width:100%;margin-top:1rem" onclick="checkout()">Checkout</button>`;
+  }
+  document.getElementById('cart-modal').classList.add('open');
+}
+function closeCart(){document.getElementById('cart-modal').classList.remove('open')}
+function removeCartItem(id,size){cart=cart.filter(c=>!(c.id===id&&c.size===size));saveCart();updateCartCount();openCart()}
+function checkout(){cart=[];saveCart();updateCartCount();closeCart();showToast('Order placed! Thank you 🚀')}
+
+function updateCartCount(){
+  const n=cart.reduce((a,c)=>a+c.qty,0);
+  ['cart-count','cart-count-mob','cart-count-mob2'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=n});
+  const mc=document.getElementById('mob-cart');
+  if(mc)mc.style.display=n>0?'flex':'none';
+}
+
+let pinVal='';
+function pinPress(v){
+  if(pinVal.length>=6)return;pinVal+=v;updatePinDots();
+  if(pinVal.length===6){
+    setTimeout(()=>{
+      if(pinVal===ADMIN_PIN){showPage('admin');pinClear()}
+      else{document.getElementById('pin-error').textContent='Incorrect PIN. Try again.';setTimeout(()=>{pinClear();document.getElementById('pin-error').textContent=''},1500)}
+    },200);
+  }
+}
+function pinBackspace(){pinVal=pinVal.slice(0,-1);updatePinDots()}
+function pinClear(){pinVal='';updatePinDots();document.getElementById('pin-error').textContent=''}
+function updatePinDots(){for(let i=0;i<6;i++){const d=document.getElementById('d'+i);if(d)d.classList.toggle('filled',i<pinVal.length)}}
+function adminLogout(){showPage('home')}
+
+function updateStats(){
+  const total=products.length;
+  const inStock=products.filter(p=>isInStock(p)).length;
+  document.getElementById('stat-total').textContent=total;
+  document.getElementById('stat-instock').textContent=inStock;
+  document.getElementById('stat-outstock').textContent=total-inStock;
+  document.getElementById('stat-units').textContent=products.reduce((a,p)=>a+totalUnits(p),0);
+}
+function renderAdminGrid(){
+  const g=document.getElementById('admin-grid');if(!g)return;
+  g.innerHTML=products.length?products.map(p=>{
+    const tags=Object.entries(p.sizes).map(([s,q])=>`<span class="admin-size-tag ${q>0?'has':''}">${s}:${q}</span>`).join('');
+    return `<div class="admin-card">
+      <img class="admin-card-img" src="${p.img}" alt="" onerror="this.style.background='var(--bg3)'"/>
+      <div class="admin-card-body">
+        <div class="admin-card-name">${p.name} — ${fmtPrice(p.price)}</div>
+        <div class="admin-card-sizes">${tags}</div>
+        <div class="admin-card-actions">
+          <button class="btn-edit" onclick="openEditModal('${p.id}')">Edit</button>
+          <button class="btn-del" onclick="deleteProduct('${p.id}')">Del</button>
+        </div>
+      </div>
+    </div>`;
+  }).join(''):`<div style="color:var(--text3);font-size:.8rem;letter-spacing:1px;padding:2rem 0">No products yet. Add your first T-Shirt!</div>`;
+}
+
+function openAddModal(){
+  editingId=null;currentImgData=null;
+  document.getElementById('form-title').textContent='Add T-Shirt';
+  ['f-name','f-price','f-badge','f-s','f-m','f-l','f-xl'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('img-preview').style.display='none';
+  document.getElementById('img-input').value='';
+  document.getElementById('upload-text').style.display='block';
+  document.getElementById('form-modal').classList.add('open');
+}
+function openEditModal(id){
+  const p=products.find(x=>x.id===id);if(!p)return;
+  editingId=id;currentImgData=p.img;
+  document.getElementById('form-title').textContent='Edit T-Shirt';
+  document.getElementById('f-name').value=p.name;
+  document.getElementById('f-price').value=p.price;
+  document.getElementById('f-badge').value=p.badge||'';
+  document.getElementById('f-s').value=p.sizes.S;
+  document.getElementById('f-m').value=p.sizes.M;
+  document.getElementById('f-l').value=p.sizes.L;
+  document.getElementById('f-xl').value=p.sizes.XL;
+  const prev=document.getElementById('img-preview');
+  prev.src=p.img;prev.style.display='block';
+  document.getElementById('upload-text').style.display='none';
+  document.getElementById('form-modal').classList.add('open');
+}
+function closeFormModal(){document.getElementById('form-modal').classList.remove('open');editingId=null;currentImgData=null}
+function handleImgUpload(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    currentImgData=e.target.result;
+    const prev=document.getElementById('img-preview');
+    prev.src=currentImgData;prev.style.display='block';
+    document.getElementById('upload-text').style.display='none';
+  };r.readAsDataURL(f);
+}
+function saveProduct(){
+  const name=document.getElementById('f-name').value.trim();
+  const price=parseFloat(document.getElementById('f-price').value)||0;
+  const badge=document.getElementById('f-badge').value.trim();
+  const s=parseInt(document.getElementById('f-s').value)||0;
+  const m=parseInt(document.getElementById('f-m').value)||0;
+  const l=parseInt(document.getElementById('f-l').value)||0;
+  const xl=parseInt(document.getElementById('f-xl').value)||0;
+  if(!name){showToast('Please enter a product name');return}
+  const img=currentImgData||PH;
+  if(editingId){
+    const idx=products.findIndex(x=>x.id===editingId);
+    if(idx>=0)products[idx]={...products[idx],name,price,badge,img,sizes:{S:s,M:m,L:l,XL:xl}};
+    showToast('Product updated!');
+  }else{
+    products.push({id:'p'+Date.now(),name,price,badge,img,sizes:{S:s,M:m,L:l,XL:xl}});
+    showToast('Product added!');
+  }
+  saveProducts();renderAdminGrid();updateStats();closeFormModal();
+}
+function deleteProduct(id){
+  if(!confirm('Delete this product?'))return;
+  products=products.filter(p=>p.id!==id);
+  saveProducts();renderAdminGrid();updateStats();showToast('Product deleted');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+function toggleMenu(){document.getElementById('mobile-menu').classList.toggle('open')}
+function closeMenu(){document.getElementById('mobile-menu').classList.remove('open')}
+
+document.addEventListener('click',e=>{
+  const cm=document.getElementById('cart-modal');
+  const dm=document.getElementById('detail-modal');
+  const fm=document.getElementById('form-modal');
+  if(e.target===cm)closeCart();
+  if(e.target===dm)closeDetail();
+  if(e.target===fm)closeFormModal();
+});
+
+loadData();showPage('home');
+</script>
+</body>
+</html>
